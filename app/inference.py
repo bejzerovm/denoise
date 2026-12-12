@@ -48,9 +48,24 @@ class InferenceError(RuntimeError):
 
 
 def resolve_device(device_str: str = "auto") -> torch.device:
-    """cuda > mps (Apple Silicon / macOS) > cpu, unless pinned explicitly."""
+    """cuda > mps (Apple Silicon / macOS) > cpu, unless pinned explicitly.
+
+    Explicit pins are validated: asking for "cuda" on a machine without an
+    NVIDIA GPU (e.g. Docker Desktop on a Mac) or "mps" on a non-Apple host
+    would otherwise crash later with a confusing torch error, so we fall back
+    to a working device instead.
+    """
     if device_str and device_str != "auto":
-        return torch.device(device_str)
+        dev = torch.device(device_str)
+        if dev.type == "cuda" and not torch.cuda.is_available():
+            logger.warning("Requested device 'cuda' is not available; falling back.")
+            return resolve_device("auto")
+        if dev.type == "mps" and not (
+            hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        ):
+            logger.warning("Requested device 'mps' is not available; falling back.")
+            return resolve_device("auto")
+        return dev
     if torch.cuda.is_available():
         return torch.device("cuda")
     if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():

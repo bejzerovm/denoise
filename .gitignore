@@ -23,3 +23,6 @@ tests/_tmp/
 .DS_Store
 .idea/
 .vscode/
+
+# Local overrides (e.g. TORCH_VARIANT=cu124 on NVIDIA GPU hosts)
+.env

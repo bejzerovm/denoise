@@ -1,3 +1,14 @@
+# ============================================================================ #
+# Default TORCH_VARIANT is "cpu": Docker Desktop on macOS (Intel/Apple Silicon)
+# has no NVIDIA GPU, so a CUDA image fails at runtime with
+# "no suitable GPU" / "Torch not compiled with CUDA enabled".
+#
+#   Mac / any machine without NVIDIA GPU:  docker compose up --build     (CPU)
+#   NVIDIA host (Linux/WSL2):              TORCH_VARIANT=cu124 docker compose up --build
+#
+# On GPU hosts you can also put TORCH_VARIANT=cu124 into a local .env file.
+# ============================================================================ #
+
 services:
 
   api:
@@ -5,11 +16,9 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        # "cu124" for NVIDIA GPU hosts, "cpu" for a slim CPU-only image.
-        # On macOS (Apple Silicon) CUDA cannot work inside Docker — either use
-        # cpu here or run the service natively so it picks up MPS (see README).
-        TORCH_VARIANT: ${TORCH_VARIANT:-cu124}
-    image: denoiser-api:${TORCH_VARIANT:-cu124}
+        # "cpu" (default, works everywhere incl. macOS) | "cu124" for NVIDIA GPU hosts.
+        TORCH_VARIANT: ${TORCH_VARIANT:-cpu}
+    image: denoiser-api:${TORCH_VARIANT:-cpu}
     container_name: denoiser-api
     environment:
       MODEL_WEIGHTS_PATH: /srv/models/best_model.pt
@@ -38,12 +47,11 @@ services:
       start_period: 20s
     restart: unless-stopped
     networks: [denoiser-net]
-    # ---- GPU support (NVIDIA Container Toolkit on Linux/WSL2) --------------
-    # The reservation is soft ("preferred"): compose still starts the service
-    # on machines without an NVIDIA GPU (it then runs on CPU).
-    # `gpus: all` (Compose v2.30+) requests the NVIDIA GPU when present and
-    # still starts on machines without one (the service then runs on CPU).
-    gpus: all
+    # NOTE: no GPU reservation here on purpose. On hosts without an NVIDIA GPU
+    # (e.g. macOS) requesting one makes startup fail with "no suitable device".
+    # The api image defaults to the CPU build of PyTorch, so it runs everywhere.
+    # For NVIDIA GPU acceleration run:  TORCH_VARIANT=cu124 docker compose up --build
+    # and add a `deploy.resources.reservations.devices` GPU block if needed.
 
   frontend:
     build:

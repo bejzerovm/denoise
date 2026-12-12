@@ -12,13 +12,17 @@
 ARG PYTHON_VERSION=3.12
 FROM python:${PYTHON_VERSION}-slim
 
-ARG TORCH_VARIANT=cu124        # "cpu" | "cu124" | "cu121" ...
+ARG TORCH_VARIANT=cpu         # "cpu" (default) | "cu124" | "cu121" ...
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    TORCH_HOME=/tmp/torch \
-    NVIDIA_VISIBLE_DEVICES=all \
-    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    TORCH_HOME=/tmp/torch
+
+# Only advertise NVIDIA runtime hooks for CUDA builds; harmless otherwise,
+# but keeps the default CPU image clean.
+RUN if [ "$TORCH_VARIANT" != "cpu" ]; then \
+        printf '%s\n' 'NVIDIA_VISIBLE_DEVICES=all' 'NVIDIA_DRIVER_CAPABILITIES=compute,utility' >> /etc/environment; \
+    fi
 
 WORKDIR /srv
 
