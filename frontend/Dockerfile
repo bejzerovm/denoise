@@ -10,7 +10,8 @@ COPY index.html style.css app.js favicon.svg /usr/share/nginx/html/
 RUN chmod +x /docker-entrypoint-custom.sh
 
 ENV API_UPSTREAM=api:8000 \
-    API_URL=/api
+    API_URL=/api \
+    CLIENT_MAX_BODY_SIZE=64m
 
 EXPOSE 80
 
