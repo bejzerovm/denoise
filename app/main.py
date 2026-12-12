@@ -476,7 +476,7 @@ def _job_payload(job: Job, include_b64: bool) -> dict:
 @app.get("/jobs/{job_id}", tags=["vision"])
 def get_job(job_id: str, include_base64: bool = Query(False)):
     job = _get_job(job_id)
-    return _job_payload(job, include_b64)
+    return _job_payload(job, include_base64)
 
 
 @app.get("/jobs/{job_id}/zip", tags=["vision"])
