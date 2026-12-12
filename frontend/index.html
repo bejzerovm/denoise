@@ -11,39 +11,67 @@
   <header>
     <h1>📄 Document Denoiser</h1>
     <p class="subtitle">
-      Upload a noisy scan of a dirty document — a U-Net autoencoder will clean it up.
+      Upload one or many noisy scans of dirty documents — a U-Net autoencoder cleans them.
     </p>
+    <div id="deviceBadge" class="badge" title="Inference device reported by /health">device: …</div>
   </header>
 
   <main>
     <section class="controls card">
-      <div class="row">
-        <label class="file-label" for="fileInput">
-          <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff" hidden>
-          <span id="fileName">Choose an image…</span>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Upload images">
+        <input type="file" id="fileInput" multiple hidden
+               accept=".png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff">
+        <div class="dz-inner">
+          <span class="dz-icon">🖼️</span>
+          <strong>Drop images here</strong> or click to browse — several files at once are supported
+          <span class="dz-hint">PNG · JPG · BMP · WEBP · TIFF · up to 10&nbsp;MB each</span>
+        </div>
+      </div>
+
+      <div class="row options">
+        <label class="opt">
+          Inference mode
+          <select id="modeSel">
+            <option value="patch" selected>Patch crops (full resolution, no downscaling)</option>
+            <option value="resize">Resize (legacy, longest side ≤ 2048px)</option>
+          </select>
         </label>
-        <button id="denoiseBtn" class="btn primary" disabled>Denoise</button>
+        <button id="denoiseBtn" class="btn primary" disabled>
+          ✨ Denoise <span id="selCount"></span>
+        </button>
         <button id="resetBtn" class="btn ghost" disabled>Reset</button>
+        <button id="zipBtn" class="btn ghost" disabled title="Download all results as ZIP">
+          🗂️ Download all (.zip)
+        </button>
       </div>
       <div id="status" class="status" aria-live="polite"></div>
+      <div id="progress" class="progress hidden"><div class="bar"></div>
+        <span class="plabel"></span></div>
     </section>
 
-    <section class="viewer">
-      <figure class="card">
-        <figcaption>Original (dirty)</figcaption>
-        <div class="imgbox"><img id="origImg" alt="Original document preview"><span class="placeholder">no image selected</span></div>
-      </figure>
-      <figure class="card">
-        <figcaption>Result (cleaned)</figcaption>
-        <div class="imgbox"><img id="resImg" alt="Denoised document"><span class="placeholder">result will appear here</span></div>
-      </figure>
-    </section>
+    <section id="queue" class="queue"></section>
 
-    <section id="meta" class="meta card hidden"></section>
+    <dialog id="lightbox" class="lightbox">
+      <div class="lb-head">
+        <span id="lbTitle"></span>
+        <div class="lb-tools">
+          <button id="lbPrev" class="btn small ghost">‹</button>
+          <span id="lbPos"></span>
+          <button id="lbNext" class="btn small ghost">›</button>
+          <button id="lbDl" class="btn small primary">⬇ PNG</button>
+          <button id="lbClose" class="btn small ghost">✕</button>
+        </div>
+      </div>
+      <div class="lb-body">
+        <figure><figcaption>Original</figcaption><img id="lbOrig" alt="original"></figure>
+        <figure><figcaption>Denoised</figcaption><img id="lbRes" alt="denoised"></figure>
+      </div>
+    </dialog>
   </main>
 
   <footer>
-    Lab 4 · Denoising Dirty Documents · FastAPI + PyTorch + Docker Compose
+    Lab 4 · Denoising Dirty Documents · FastAPI + PyTorch (CUDA / MPS / CPU) + Docker Compose
   </footer>
 
   <!-- config.js is generated at container start from API_URL env (see entrypoint.sh) -->
