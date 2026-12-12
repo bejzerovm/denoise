@@ -41,10 +41,15 @@ Browser ── http://localhost:8080 ──> nginx (frontend container)
 #    (or generate an untrained placeholder for testing:)
 python scripts/make_dummy_weights.py
 
-# 2) Build & run
+# 2) Build & run  (default is the CPU build of PyTorch — works on macOS too)
 docker compose build
 docker compose up
 # or: docker compose up --build -d
+
+# On a Linux/WSL2 host with an NVIDIA GPU, build the CUDA variant instead:
+#   TORCH_VARIANT=cu124 docker compose up --build -d
+# Note: Docker Desktop on macOS (Apple Silicon) has no NVIDIA GPU support,
+# so keep the default "cpu" there (run natively with python to use MPS).
 
 # 3) Open the app
 #    Frontend:  http://localhost:8080     (nginx, proxies /api -> backend)
