@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime logs
+logs/
+*.log
+
+# Model weights (put your trained best_model.pt here locally, don't commit)
+models/*.pt
+models/*.pth
+models/*.keras
+!models/README.md
+
+# Test artifacts
+tests/_tmp/
+*.png.out
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Denoiser</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📄 Document Denoiser</h1>
+    <p class="subtitle">
+      Upload a noisy scan of a dirty document — a U-Net autoencoder will clean it up.
+    </p>
+  </header>
+
+  <main>
+    <section class="controls card">
+      <div class="row">
+        <label class="file-label" for="fileInput">
+          <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff" hidden>
+          <span id="fileName">Choose an image…</span>
+        </label>
+        <button id="denoiseBtn" class="btn primary" disabled>Denoise</button>
+        <button id="resetBtn" class="btn ghost" disabled>Reset</button>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </section>
+
+    <section class="viewer">
+      <figure class="card">
+        <figcaption>Original (dirty)</figcaption>
+        <div class="imgbox"><img id="origImg" alt="Original document preview"><span class="placeholder">no image selected</span></div>
+      </figure>
+      <figure class="card">
+        <figcaption>Result (cleaned)</figcaption>
+        <div class="imgbox"><img id="resImg" alt="Denoised document"><span class="placeholder">result will appear here</span></div>
+      </figure>
+    </section>
+
+    <section id="meta" class="meta card hidden"></section>
+  </main>
+
+  <footer>
+    Lab 4 · Denoising Dirty Documents · FastAPI + PyTorch + Docker Compose
+  </footer>
+
+  <!-- config.js is generated at container start from API_URL env (see entrypoint.sh) -->
+  <script src="config.js" onerror=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

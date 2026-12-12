@@ -1,0 +1,50 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: denoiser-api:latest
+    container_name: denoiser-api
+    environment:
+      MODEL_WEIGHTS_PATH: /srv/models/best_model.pt
+      DEVICE: auto            # "auto" | "cpu" | "cuda"
+      MODEL_BASE: "32"
+      MODEL_DEPTH: "4"
+      MAX_UPLOAD_MB: "10"
+      LOG_DIR: /srv/logs
+    volumes:
+      # Drop your trained best_model.pt into ./models/ — it will be picked up here
+      - ./models:/srv/models:ro
+      - ./logs:/srv/logs
+    ports:
+      - "8000:8000"          # direct API access (Swagger at http://localhost:8000/docs)
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    networks: [denoiser-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: denoiser-frontend:latest
+    container_name: denoiser-frontend
+    environment:
+      API_UPSTREAM: api:8000   # compose service name, no localhost hardcoding
+      API_URL: /api            # browser calls same-origin /api -> nginx proxies
+    ports:
+      - "8080:80"              # open http://localhost:8080
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks: [denoiser-net]
+
+networks:
+  denoiser-net:
+    driver: bridge
